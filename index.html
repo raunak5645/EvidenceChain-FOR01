@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EvidenceChain — Tamper-Evident Digital Evidence Vault (FOR01)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="sim-banner">
+    SIMULATION PROTOTYPE • HACKDAY 2.0 (FOR01) • SYNTHETIC / DUMMY DATA ONLY — DO NOT UPLOAD REAL EVIDENCE
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-dot"></div>
+      <div>
+        <h1>EvidenceChain</h1>
+        <p>Tamper-Evident Digital Evidence Vault &amp; Chain-of-Custody Ledger</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button id="verifyLedgerBtn" class="btn btn-outline">Verify Full Audit Chain</button>
+      <button id="resetDemoBtn" class="btn btn-ghost">Reset Demo Data</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KPI Stats -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-label">Sealed Evidence Files</span>
+        <strong id="statTotal" class="stat-value">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Custody Events Logged</span>
+        <strong id="statTransfers" class="stat-value">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Hash Algorithm</span>
+        <strong class="stat-value accent">SHA-256</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Audit Ledger Status</span>
+        <strong id="statIntegrity" class="stat-value ok">INTACT</strong>
+      </div>
+    </section>
+
+    <div id="ledgerBanner" class="ledger-banner hidden"></div>
+
+    <!-- Main 2-Column Workspace -->
+    <div class="workspace">
+      <!-- Left Column: Seal + Verify -->
+      <div class="col-left">
+        <section class="card">
+          <h2>1. Seal New Synthetic Evidence</h2>
+          <p class="subtext">Compute a cryptographic SHA-256 fingerprint and create a Genesis custody record.</p>
+          <form id="intakeForm">
+            <div class="form-row">
+              <div class="field">
+                <label for="caseId">Case ID</label>
+                <input id="caseId" type="text" placeholder="e.g. CASE-2026-104" required />
+              </div>
+              <div class="field">
+                <label for="evidenceTitle">Evidence Title</label>
+                <input id="evidenceTitle" type="text" placeholder="e.g. Gate-3 CCTV Log" required />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="custodianName">Submitting Officer</label>
+                <input id="custodianName" type="text" placeholder="e.g. Insp. A. Verma" required />
+              </div>
+              <div class="field">
+                <label for="custodianRole">Role</label>
+                <select id="custodianRole">
+                  <option>First Responder</option>
+                  <option>Forensic Analyst</option>
+                  <option>Evidence Custodian</option>
+                  <option>Legal / Prosecutor</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="fileInput">Select Dummy File (Any Type)</label>
+              <div class="file-box">
+                <input id="fileInput" type="file" />
+                <button type="button" id="loadDemoFileBtn" class="btn btn-small btn-secondary">
+                  + Generate Sample Synthetic File
+                </button>
+              </div>
+              <small id="filePreview" class="muted">No file selected yet.</small>
+            </div>
+
+            <button type="submit" class="btn btn-primary full-width">Compute SHA-256 &amp; Seal Evidence</button>
+          </form>
+        </section>
+
+        <section class="card">
+          <h2>2. Verify File Integrity (Tamper Detector)</h2>
+          <p class="subtext">Re-hash any file and compare against the sealed vault record. Changing even 1 character breaks the hash.</p>
+          <div class="field">
+            <label for="verifySelect">Select Sealed Evidence</label>
+            <select id="verifySelect"></select>
+          </div>
+          <div class="field">
+            <label for="verifyFileInput">Upload File to Check Against Vault</label>
+            <input id="verifyFileInput" type="file" />
+          </div>
+          <div class="demo-verify-btns">
+            <button type="button" id="testValidBtn" class="btn btn-small btn-ok">Simulate Valid Copy</button>
+            <button type="button" id="testTamperBtn" class="btn btn-small btn-danger">Simulate 1-Byte Tamper</button>
+          </div>
+          <div id="verifyResult" class="verify-result hidden"></div>
+        </section>
+      </div>
+
+      <!-- Right Column: Vault List + Custody Trail -->
+      <div class="col-right">
+        <section class="card">
+          <div class="card-head">
+            <h2>3. Sealed Evidence Vault</h2>
+            <input id="searchInput" class="search-input" type="text" placeholder="Search case or title..." />
+          </div>
+          <div id="evidenceList" class="evidence-list"></div>
+        </section>
+
+        <section class="card">
+          <h2>4. Chain of Custody &amp; Handover Log</h2>
+          <div id="detailEmpty" class="empty-state">
+            Select an evidence item from the vault above to inspect its SHA-256 fingerprint, transfer custody, or export an audit report.
+          </div>
+
+          <div id="detailPanel" class="hidden">
+            <div class="detail-header">
+              <div>
+                <h3 id="detailTitle"></h3>
+                <p id="detailMeta" class="subtext"></p>
+              </div>
+              <button id="exportJsonBtn" class="btn btn-small btn-outline">Export Audit JSON</button>
+            </div>
+
+            <div class="hash-box">
+              <span class="hash-label">SEALED SHA-256 DIGEST</span>
+              <div class="hash-row">
+                <code id="detailHash"></code>
+                <button id="copyHashBtn" class="btn btn-small btn-ghost">Copy</button>
+              </div>
+            </div>
+
+            <h4>Log Authorized Custody Transfer</h4>
+            <form id="transferForm" class="transfer-form">
+              <input id="transferTo" type="text" placeholder="Recipient Name (e.g. Dr. N. Rao)" required />
+              <select id="transferRole">
+                <option>Forensic Analyst</option>
+                <option>Evidence Custodian</option>
+                <option>Cyber Lab Lead</option>
+                <option>Legal / Prosecutor</option>
+              </select>
+              <input id="transferNote" type="text" placeholder="Reason (e.g. Lab metadata extraction)" required />
+              <button type="submit" class="btn btn-primary">Record Handover</button>
+            </form>
+
+            <h4>Cryptographic Audit Timeline</h4>
+            <div id="custodyTimeline" class="timeline"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
